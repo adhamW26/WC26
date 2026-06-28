@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كأس العالم 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+  :root {
+    --gold:#C9A84C;--gold-light:#F0D080;--gold-dark:#8B6914;
+    --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;
+    --text:#e8e0d0;--text-dim:#888070;
+    --green:#4caf50;--red-dim:#3a1a1a;--border:#3a3a5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:auto}
+  header{text-align:center;padding:28px 20px 16px;background:linear-gradient(180deg,#0d0d18 0%,transparent 100%);position:relative}
+  header::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  h1{font-size:clamp(22px,4vw,38px);font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--gold-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.3}
+  .subtitle{color:var(--text-dim);font-size:14px;margin-top:6px}
+  .trophy{font-size:48px;display:block;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(201,168,76,0.6));animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .bracket-container{display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px;min-width:320px}
+  .round-label{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:12px;padding:4px 16px;border:1px solid var(--gold-dark);border-radius:20px;display:inline-block;background:rgba(201,168,76,0.08)}
+  .round-section{width:100%;max-width:700px;margin-bottom:8px}
+  .round-header{text-align:center;margin-bottom:16px}
+  .matches-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .match-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .2s}
+  .match-card.active{border-color:var(--gold-dark);box-shadow:0 0 20px rgba(201,168,76,0.15)}
+  .match-label{text-align:center;font-size:10px;color:var(--text-dim);padding:6px;background:var(--bg3);border-bottom:1px solid var(--border)}
+  .team-row{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:default;transition:background .15s}
+  .team-row.clickable{cursor:pointer}
+  .team-row.clickable:hover{background:rgba(201,168,76,0.1)}
+  .team-row.winner{background:rgba(76,175,80,0.15);border-right:3px solid var(--green)}
+  .team-row.loser{background:var(--red-dim);opacity:.5}
+  .team-row.tbd{opacity:.4;cursor:not-allowed}
+  .flag{font-size:22px;flex-shrink:0;width:32px;text-align:center}
+  .team-name{font-size:14px;font-weight:600;flex:1}
+  .win-indicator{font-size:16px;opacity:0;transition:opacity .2s}
+  .team-row.winner .win-indicator{opacity:1}
+  .vs-badge{text-align:center;font-size:10px;color:var(--text-dim);padding:2px 0;background:var(--bg3);font-weight:700}
+  .final-card{max-width:380px;margin:0 auto}
+  .reset-btn{display:block;margin:24px auto 0;padding:10px 28px;background:transparent;border:1px solid var(--gold-dark);color:var(--gold);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;transition:all .2s}
+  .reset-btn:hover{background:rgba(201,168,76,0.15);border-color:var(--gold)}
+  .progress-bar{display:flex;justify-content:center;gap:8px;margin:12px auto 24px;flex-wrap:wrap;max-width:500px}
+  .progress-step{font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text-dim);transition:all .3s}
+  .progress-step.done{border-color:var(--gold-dark);color:var(--gold);background:rgba(201,168,76,0.1)}
+  .progress-step.current{border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,0.2);font-weight:700}
+  .instruction{text-align:center;font-size:13px;color:var(--text-dim);margin-bottom:16px}
+
+  /* Download section */
+  #dl-section{display:none;flex-direction:column;align-items:center;gap:14px;margin:28px auto 0;max-width:700px;width:100%;padding:0 16px}
+  #dl-section.show{display:flex}
+  .dl-title{font-size:16px;font-weight:900;color:var(--gold);text-align:center}
+  #svg-preview{width:100%;border-radius:14px;border:2px solid var(--gold-dark);box-shadow:0 0 40px rgba(201,168,76,0.2);background:#0d0d18}
+  .dl-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 32px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#0a0a0f;font-family:'Cairo',sans-serif;font-size:15px;font-weight:900;border:none;border-radius:10px;cursor:pointer;text-decoration:none;transition:opacity .2s}
+  .dl-btn:hover{opacity:.85}
+  @media(max-width:600px){.team-name{font-size:13px}.flag{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="trophy">🏆</span>
+  <h1>كأس العالم 2026</h1>
+  <p class="subtitle">اختر الفائز في كل مباراة للتقدم إلى الدور التالي</p>
+</header>
+<div class="bracket-container" id="app"></div>
+<div id="dl-section">
+  <div class="dl-title">🏆 نتائجك الكاملة — الطريق إلى النهائي</div>
+  <div id="svg-preview"></div>
+  <a id="dl-btn" class="dl-btn" download="كأس_العالم_2026_نتائجي.svg">⬇ تحميل الصورة</a>
+</div>
+
+<script>
+const TEAMS=[
+  {n:"ألمانيا",f:"🇩🇪"},{n:"باراغواي",f:"🇵🇾"},
+  {n:"فرنسا",f:"🇫🇷"},{n:"السويد",f:"🇸🇪"},
+  {n:"كندا",f:"🇨🇦"},{n:"جنوب أفريقيا",f:"🇿🇦"},
+  {n:"المغرب",f:"🇲🇦"},{n:"هولندا",f:"🇳🇱"},
+  {n:"البرتغال",f:"🇵🇹"},{n:"كرواتيا",f:"🇭🇷"},
+  {n:"إسبانيا",f:"🇪🇸"},{n:"النمسا",f:"🇦🇹"},
+  {n:"أمريكا",f:"🇺🇸"},{n:"البوسنة",f:"🇧🇦"},
+  {n:"بلجيكا",f:"🇧🇪"},{n:"السنغال",f:"🇸🇳"},
+  {n:"البرازيل",f:"🇧🇷"},{n:"اليابان",f:"🇯🇵"},
+  {n:"النرويج",f:"🇳🇴"},{n:"ساحل العاج",f:"🇨🇮"},
+  {n:"المكسيك",f:"🇲🇽"},{n:"الإكوادور",f:"🇪🇨"},
+  {n:"إنجلترا",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{n:"الكونغو",f:"🇨🇩"},
+  {n:"الأرجنتين",f:"🇦🇷"},{n:"الرأس الأخضر",f:"🇨🇻"},
+  {n:"أستراليا",f:"🇦🇺"},{n:"مصر",f:"🇪🇬"},
+  {n:"سويسرا",f:"🇨🇭"},{n:"الجزائر",f:"🇩🇿"},
+  {n:"كولومبيا",f:"🇨🇴"},{n:"غانا",f:"🇬🇭"},
+];
+const RN=["دور الـ32","دور الـ16","ربع النهائي","نصف النهائي","النهائي"];
+let S={rounds:[],winners:[]};
+
+function init(){
+  S.rounds=[TEAMS.slice()];S.winners=[new Array(16).fill(null)];
+  for(let r=1;r<5;r++){const mc=16>>r;S.rounds.push(new Array(mc*2).fill(null));S.winners.push(new Array(mc).fill(null));}
+}
+function mc(r){return 16>>r}
+function gt(r,i){return S.rounds[r][i]}
+function sw(round,mi,side){
+  const t=S.rounds[round][mi*2+side];if(!t)return;
+  S.winners[round][mi]=side;
+  if(round<4){const nmi=Math.floor(mi/2),ns=mi%2;S.rounds[round+1][nmi*2+ns]=t;clf(round+1,nmi);}
+  render();
+}
+function clf(r,mi){
+  if(r+1<5){const nm=Math.floor(mi/2);S.winners[r][mi]=null;S.rounds[r+1][nm*2+(mi%2)]=null;clf(r+1,nm);}
+}
+function curR(){
+  for(let r=0;r<5;r++){const m=mc(r);if(S.winners[r].slice(0,m).filter(w=>w!==null).length<m)return r;}return 5;
+}
+function champ(){return S.winners[4][0]!==null?S.rounds[4][S.winners[4][0]]:null}
+
+function render(){
+  const app=document.getElementById('app'),cr=curR(),ch=champ();
+  let h='';
+  h+='<div class="progress-bar">';
+  for(let r=0;r<5;r++){
+    const m=mc(r),d=S.winners[r].slice(0,m).filter(w=>w!==null).length;
+    const cls=d===m?'done':(r===cr?'current':'');
+    h+=`<div class="progress-step ${cls}">${RN[r]}</div>`;
+  }
+  h+='</div>';
+  if(!ch)h+='<p class="instruction">انقر على الفريق الفائز لتحديد المتأهل للدور التالي</p>';
+  for(let r=0;r<=Math.min(cr,4);r++){
+    const m=mc(r),ia=r===cr;
+    h+=`<div class="round-section"><div class="round-header"><span class="round-label">${RN[r]}</span></div>`;
+    if(r===4)h+=renderFinal();
+    else{h+=`<div class="matches-grid">`;for(let i=0;i<m;i++)h+=renderMatch(r,i,ia);h+='</div>';}
+    h+='</div>';
+  }
+  if(ch)h+=`<div style="text-align:center;padding:24px;background:linear-gradient(135deg,var(--bg2),var(--bg3));border:2px solid var(--gold);border-radius:16px;max-width:380px;margin:16px auto 0;"><div style="font-size:20px;color:var(--gold);margin-bottom:12px;">🏆 البطل</div><div style="font-size:56px;margin-bottom:8px;">${ch.f}</div><div style="font-size:24px;font-weight:900;color:var(--gold-light);">${ch.n}</div><p style="color:var(--text-dim);font-size:13px;margin-top:8px;">بطل كأس العالم 2026 🎉</p></div>`;
+  h+=`<button class="reset-btn" onclick="init();render()">↺ إعادة البداية</button>`;
+  app.innerHTML=h;
+
+  const sec=document.getElementById('dl-section');
+  if(ch){sec.classList.add('show');buildSVG();}
+  else sec.classList.remove('show');
+}
+
+function renderMatch(r,mi,ia){
+  const t1=gt(r,mi*2),t2=gt(r,mi*2+1),w=S.winners[r][mi],both=t1&&t2;
+  let h=`<div class="match-card ${ia&&both?'active':''}"><div class="match-label">مباراة ${mi+1}</div>`;
+  for(let s=0;s<2;s++){
+    const t=s?t2:t1;
+    let cls='team-row';if(both&&ia)cls+=' clickable';if(w===s)cls+=' winner';else if(w!==null)cls+=' loser';if(!t)cls+=' tbd';
+    const oc=(both&&ia)?`onclick="sw(${r},${mi},${s})"`:'' ;
+    h+=`<div class="${cls}" ${oc}><span class="flag">${t?t.f:'❓'}</span><span class="team-name">${t?t.n:'في الانتظار'}</span><span class="win-indicator">✓</span></div>`;
+    if(!s)h+='<div class="vs-badge">VS</div>';
+  }
+  return h+'</div>';
+}
+function renderFinal(){
+  const t1=gt(4,0),t2=gt(4,1),w=S.winners[4][0],both=t1&&t2,ia=curR()===4;
+  let h='<div class="final-card"><div class="match-card active"><div class="match-label">🏆 النهائي الكبير</div>';
+  for(let s=0;s<2;s++){
+    const t=s?t2:t1;
+    let cls='team-row';if(both&&ia)cls+=' clickable';if(w===s)cls+=' winner';else if(w!==null)cls+=' loser';if(!t)cls+=' tbd';
+    const oc=(both&&ia)?`onclick="sw(4,0,${s})"`:'' ;
+    h+=`<div class="${cls}" ${oc}><span class="flag">${t?t.f:'❓'}</span><span class="team-name">${t?t.n:'في الانتظار'}</span><span class="win-indicator">✓</span></div>`;
+    if(!s)h+='<div class="vs-badge">VS</div>';
+  }
+  return h+'</div></div>';
+}
+
+// ─── SVG BRACKET BUILDER ───────────────────────────────────────────────────
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function buildSVG(){
+  const W=1100,H=880,PAD=16;
+  const TOP=72,BOT=H-28,UH=BOT-TOP;
+  // 9 columns: left r0(col0)..r3(col3), final(col4), right r3(col5)..r0(col8)
+  const CW=W/9;
+  const cx=c=>CW*c+CW/2;
+  const CARD_W=CW*0.86,CARD_H=42;
+  // per-side match counts per round
+  const HMC=[8,4,2,1];
+
+  function getY(r,i,total){return TOP+(UH/total)*i+(UH/total)/2}
+  // precompute y positions
+  const yL=[],yR=[];
+  for(let r=0;r<4;r++){
+    yL.push([]);yR.push([]);
+    for(let i=0;i<HMC[r];i++){
+      yL[r].push(getY(r,i,HMC[r]));
+      yR[r].push(getY(r,i,HMC[r]));
+    }
+  }
+  const finalY=TOP+UH/2;
+
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:Cairo,Arial,sans-serif;direction:rtl">`;
+
+  // Defs: gradients
+  svg+=`<defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d0d18"/><stop offset="100%" stop-color="#12121a"/></linearGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8B6914"/><stop offset="50%" stop-color="#F0D080"/><stop offset="100%" stop-color="#8B6914"/></linearGradient>
+    <linearGradient id="winG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1a3a1a"/><stop offset="100%" stop-color="#12121a"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+  </defs>`;
+
+  // Background
+  svg+=`<rect width="${W}" height="${H}" fill="url(#bgG)"/>`;
+  // Gold border
+  svg+=`<rect x="3" y="3" width="${W-6}" height="${H-6}" fill="none" stroke="#8B6914" stroke-width="2.5" rx="12"/>`;
+
+  // Title
+  svg+=`<text x="${W/2}" y="46" text-anchor="middle" font-size="22" font-weight="900" fill="url(#goldG)">الطريق إلى نهائي كأس العالم 2026 🏆</text>`;
+  svg+=`<line x1="${W/2-180}" y1="60" x2="${W/2+180}" y2="60" stroke="#C9A84C" stroke-width="1" opacity="0.6"/>`;
+
+  // Round labels
+  const RL=["دور الـ32","دور الـ16","ربع النهائي","نصف النهائي"];
+  for(let r=0;r<4;r++){
+    const lx=cx(r),rx=cx(8-r);
+    svg+=`<rect x="${lx-42}" y="${TOP-22}" width="84" height="18" rx="9" fill="rgba(139,105,20,0.25)" stroke="#8B6914" stroke-width="0.8"/>`;
+    svg+=`<text x="${lx}" y="${TOP-9}" text-anchor="middle" font-size="9" fill="#C9A84C">${RL[r]}</text>`;
+    svg+=`<rect x="${rx-42}" y="${TOP-22}" width="84" height="18" rx="9" fill="rgba(139,105,20,0.25)" stroke="#8B6914" stroke-width="0.8"/>`;
+    svg+=`<text x="${rx}" y="${TOP-9}" text-anchor="middle" font-size="9" fill="#C9A84C">${RL[r]}</text>`;
+  }
+  svg+=`<rect x="${cx(4)-34}" y="${TOP-22}" width="68" height="18" rx="9" fill="rgba(201,168,76,0.2)" stroke="#C9A84C" stroke-width="1"/>`;
+  svg+=`<text x="${cx(4)}" y="${TOP-9}" text-anchor="middle" font-size="10" font-weight="bold" fill="#F0D080">النهائي</text>`;
+
+  function drawCard(colX,cy,team1,team2,winnerSide,isFinal){
+    const x=colX-CARD_W/2,y=cy-CARD_H/2;
+    const bColor=isFinal?'#C9A84C':'#2a2a3a',bW=isFinal?2:1;
+    // card bg
+    svg+=`<rect x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="6" fill="#1a1a26" stroke="${bColor}" stroke-width="${bW}"/>`;
+    // divider
+    svg+=`<line x1="${x+4}" y1="${cy}" x2="${x+CARD_W-4}" y2="${cy}" stroke="#2a2a3a" stroke-width="0.8"/>`;
+    // team rows
+    drawTeamRow(x,y,CARD_W,CARD_H/2,team1,winnerSide===0,0);
+    drawTeamRow(x,cy,CARD_W,CARD_H/2,team2,winnerSide===1,1);
+    if(isFinal&&winnerSide!==null){
+      const wY=winnerSide===0?y:cy;
+      svg+=`<rect x="${x}" y="${wY}" width="${CARD_W}" height="${CARD_H/2}" rx="3" fill="none" stroke="#4caf50" stroke-width="1.5" opacity="0.6"/>`;
+    }
+  }
+
+  function drawTeamRow(x,y,w,h,team,isW,idx){
+    if(isW)svg+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(76,175,80,0.18)"/>`;
+    else if(!isW&&team&&idx!==undefined){}
+    // flag
+    const flag=team?team.f:'?';
+    svg+=`<text x="${x+w-10}" y="${y+h/2+5}" text-anchor="end" font-size="${Math.floor(h*0.55)}">${flag}</text>`;
+    // name
+    const name=team?(team.n.length>9?team.n.substring(0,9)+'…':team.n):'—';
+    svg+=`<text x="${x+8}" y="${y+h/2+4}" font-size="${Math.min(10.5,Math.floor(h*0.38))}" fill="${isW?'#c8f0c8':'#8a8070'}" text-anchor="start">${esc(name)}</text>`;
+    if(isW)svg+=`<text x="${x+w-14}" y="${y+h/2+4}" font-size="9" fill="#4caf50" text-anchor="end">✓</text>`;
+  }
+
+  // Connectors
+  function conn(x1,y1,x2,y2,gold){
+    const mx=(x1+x2)/2;
+    svg+=`<polyline points="${x1},${y1} ${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${gold?'#C9A84C55':'#2a3a2a'}" stroke-width="${gold?2:1.2}"/>`;
+  }
+
+  // Draw left rounds + connectors
+  for(let r=0;r<4;r++){
+    for(let i=0;i<HMC[r];i++){
+      const mi=i; // left side: matches 0..HMC[r]-1
+      const t1=gt(r,mi*2),t2=gt(r,mi*2+1),w=S.winners[r][mi];
+      drawCard(cx(r),yL[r][i],t1,t2,w,false);
+    }
+    // connectors to next round
+    if(r<3){
+      for(let i=0;i<HMC[r+1];i++){
+        const yA=yL[r][i*2],yB=yL[r][i*2+1],yNext=yL[r+1][i];
+        const wA=S.winners[r][i*2],wB=S.winners[r][i*2+1];
+        const srcYA=yA+(wA===0?-CARD_H/4:CARD_H/4);
+        const srcYB=yB+(wB===0?-CARD_H/4:CARD_H/4);
+        const dstY=yNext-CARD_H/4;
+        const x1=cx(r)+CARD_W/2,x2=cx(r+1)-CARD_W/2;
+        conn(x1,srcYA,x2,dstY,false);
+        conn(x1,srcYB,x2,yNext+CARD_H/4,false);
+      }
+    }
+  }
+  // Left SF → Final
+  {const sfY=yL[3][0],sfX=cx(3)+CARD_W/2,finX=cx(4)-CARD_W/2;
+  conn(sfX,sfY-CARD_H/4,finX,finalY-CARD_H/4,true);}
+
+  // Draw right rounds + connectors
+  for(let r=0;r<4;r++){
+    for(let i=0;i<HMC[r];i++){
+      const mi=HMC[r]+i; // right side
+      const t1=gt(r,mi*2),t2=gt(r,mi*2+1),w=S.winners[r][mi];
+      drawCard(cx(8-r),yR[r][i],t1,t2,w,false);
+    }
+    if(r<3){
+      for(let i=0;i<HMC[r+1];i++){
+        const miA=HMC[r]+i*2,miB=HMC[r]+i*2+1;
+        const yA=yR[r][i*2],yB=yR[r][i*2+1],yNext=yR[r+1][i];
+        const wA=S.winners[r][miA],wB=S.winners[r][miB];
+        const srcYA=yA+(wA===0?-CARD_H/4:CARD_H/4);
+        const srcYB=yB+(wB===0?-CARD_H/4:CARD_H/4);
+        const x1=cx(8-r)-CARD_W/2,x2=cx(8-(r+1))+CARD_W/2;
+        conn(x1,srcYA,x2,yNext-CARD_H/4,false);
+        conn(x1,srcYB,x2,yNext+CARD_H/4,false);
+      }
+    }
+  }
+  // Right SF → Final
+  {const sfY=yR[3][0],sfX=cx(8-3)-CARD_W/2,finX=cx(4)+CARD_W/2;
+  conn(sfX,sfY+CARD_H/4,finX,finalY+CARD_H/4,true);}
+
+  // Final card
+  const ft1=gt(4,0),ft2=gt(4,1),fw=S.winners[4][0];
+  drawCard(cx(4),finalY,ft1,ft2,fw,true);
+
+  // Champion section below final
+  const ch=champ();
+  if(ch){
+    const bY=finalY+CARD_H/2+22;
+    svg+=`<ellipse cx="${cx(4)}" cy="${bY+16}" rx="68" ry="26" fill="rgba(201,168,76,0.12)" filter="url(#glow)"/>`;
+    svg+=`<text x="${cx(4)}" y="${bY+6}" text-anchor="middle" font-size="32">${ch.f}</text>`;
+    svg+=`<text x="${cx(4)}" y="${bY+30}" text-anchor="middle" font-size="13" font-weight="bold" fill="#F0D080">${esc(ch.n)}</text>`;
+    svg+=`<text x="${cx(4)}" y="${bY+46}" text-anchor="middle" font-size="9" fill="#C9A84C">بطل كأس العالم 2026 🏆</text>`;
+  }
+
+  // Watermark
+  svg+=`<text x="12" y="${H-10}" font-size="9" fill="rgba(201,168,76,0.25)">كأس العالم 2026 • نتائجي</text>`;
+  svg+='</svg>';
+
+  // Inject into preview
+  document.getElementById('svg-preview').innerHTML=svg;
+
+  // Blob URL for download — works everywhere including Messenger webview
+  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const dl=document.getElementById('dl-btn');
+  dl.href=url;
+  dl.download='كأس_العالم_2026_نتائجي.svg';
+}
+
+init();render();
+</script>
+</body>
+</html>
